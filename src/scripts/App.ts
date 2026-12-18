@@ -75,9 +75,7 @@ App satisfies TmpAppType;
 
 // Personal Functions
 const FullPokemonList = function (): string {
-    Settings.setSettingByName('translation.language', 'de');
     const out = pokemonList.filter(p => p.id > 0).map(p => [p.id, p.name, PokemonHelper.displayName(p.name)].join(';')).join('\n');
-    Settings.setSettingByName('translation.language', 'en');
 
     return out;
 };
