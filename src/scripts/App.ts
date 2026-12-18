@@ -93,17 +93,22 @@ const MissingMonoTypes = function (type: PokemonType): PokemonNameType[] {
 };
 
 const SafariZones = function (region: GameConstants.Region): string {
-    return (SafariItemController.list[region] as SafariItemWeighed[])
-        .filter(v => ItemList[v.item.id] instanceof PokemonItem)
-        .map(v => PokemonHelper.getPokemonByName(ItemList[v.item.id].name as PokemonNameType))
-        .filter(v => v.id != 0)
-        .map(v => PokemonHelper.displayName(v.name))
-        .concat(
-            (SafariPokemonList.list[region] as KnockoutObservable<SafariEncounter[]>)()
-                .filter(v => !(v.requirement instanceof ObtainedPokemonRequirement))
-                .map(v => PokemonHelper.displayName(v.name))
-        )
-        .join(' <-> ');
+    const itemList = SafariItemController.list[region];
+    const pokemonList = SafariPokemonList.list[region];
+    if (itemList && pokemonList) {
+        const listItem = itemList
+            .map(v => ItemList[v.item.id])
+            .filter(v => v instanceof PokemonItem)
+            .map(v => PokemonHelper.getPokemonByName(v.type))
+            .filter(v => v.id != 0)
+            .map(v => PokemonHelper.displayName(v.name));
+        const listPokemon = (pokemonList)()
+            .filter(v => !(v.requirement instanceof ObtainedPokemonRequirement))
+            .map(v => PokemonHelper.displayName(v.name));
+
+        return listItem.concat(listPokemon).join(' <-> ');
+    }
+    return '';
 };
 
 const BerryRegionLocked = function (): BerryType[][] {
